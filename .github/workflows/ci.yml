@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify SHA-256 corpus seals
+        env:
+          PYTHONPATH: src
+        run: python -m smuggle_graph.cli verify
+      - name: Replay archived Track 1 and Track 2 traces (offline)
+        env:
+          PYTHONPATH: src
+        run: python scripts/replay_traces.py --check
+      - name: Run unit and HTTP runtime test suite
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_*.py" -v
