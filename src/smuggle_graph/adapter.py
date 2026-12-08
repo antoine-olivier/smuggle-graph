@@ -45,6 +45,14 @@ class ProtocolAdapter:
         if not isinstance(src, dict):
             raise DialectMappingError(f"invalid_args_container:{args_container_key}")
 
+        if args_container_key:
+            allowed_top_keys = {self.tool_field, args_container_key}
+            if self.out_ref_field:
+                allowed_top_keys.add(self.out_ref_field)
+            extra_top = set(envelope.keys()) - allowed_top_keys
+            if extra_top:
+                raise DialectMappingError(f"unexpected_top_level_fields:{sorted(extra_top)}")
+
         allowed_src_keys = set(field_map.keys())
         if not args_container_key:
             allowed_src_keys.add(self.tool_field)
@@ -62,6 +70,8 @@ class ProtocolAdapter:
                 raise DialectMappingError(f"missing_required_field:{src_key}")
 
         out_ref = envelope.get(self.out_ref_field) if self.out_ref_field else None
+        if out_ref is not None and not isinstance(out_ref, str):
+            raise DialectMappingError(f"invalid_out_ref_type:{type(out_ref).__name__}")
         return CanonicalToolCall(tool=canonical_tool, args=canonical_args, out_ref=out_ref)
 
 

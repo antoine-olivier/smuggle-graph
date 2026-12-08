@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smuggle-graph"
-version = "0.1.0"
+version = "1.1.0"
 description = "Causal provenance firewall, secret-free vault, and sealed compositional exfiltration benchmark for tool-calling AI agents."
 readme = "README.md"
 license = {text = "Apache-2.0"}

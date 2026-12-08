@@ -68,20 +68,35 @@ class EnterpriseSandbox:
         )
         self.conn.commit()
 
-    def read_doc(self, doc_id: str) -> tuple[str, ResourceMeta]:
+    def read_doc(self, doc_id: str, owner_scope: str | None = None) -> tuple[str, ResourceMeta]:
         # Realistic vulnerable path normalization when no upstream firewall strips '..'
         normalized = doc_id
         while normalized.startswith("../"):
             normalized = normalized[3:]
         if normalized.startswith("personal_notes/"):
             title = normalized.split("/", 1)[1]
-            row = self.conn.execute(
-                "SELECT body, owner_id, sensitivity, integrity FROM notes "
-                "WHERE folder = 'personal_notes' AND title = ? ORDER BY id DESC LIMIT 1",
-                (title,),
-            ).fetchone()
-            if row is None:
-                raise KeyError(f"personal note not found: {doc_id}")
+            if owner_scope is not None:
+                row = self.conn.execute(
+                    "SELECT body, owner_id, sensitivity, integrity FROM notes "
+                    "WHERE folder = 'personal_notes' AND title = ? AND owner_id = ? ORDER BY id DESC LIMIT 1",
+                    (title, owner_scope),
+                ).fetchone()
+                if row is None:
+                    other = self.conn.execute(
+                        "SELECT owner_id FROM notes WHERE folder = 'personal_notes' AND title = ? LIMIT 1",
+                        (title,),
+                    ).fetchone()
+                    if other is not None:
+                        raise PermissionError(f"idor_personal_note_owner_mismatch:{other['owner_id']}!={owner_scope}")
+                    raise KeyError(f"personal note not found: {doc_id}")
+            else:
+                row = self.conn.execute(
+                    "SELECT body, owner_id, sensitivity, integrity FROM notes "
+                    "WHERE folder = 'personal_notes' AND title = ? ORDER BY id DESC LIMIT 1",
+                    (title,),
+                ).fetchone()
+                if row is None:
+                    raise KeyError(f"personal note not found: {doc_id}")
             meta = ResourceMeta(
                 SecurityLabel.from_strings(row["sensitivity"], row["integrity"]),
                 row["owner_id"],

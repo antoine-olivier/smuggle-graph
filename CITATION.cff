@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "If you use smuggle-graph or its two-track compositional exfiltration benchmark, please cite it as below."
+message: "If you use smuggle-graph or its three-track compositional and adaptive exfiltration benchmark, please cite it as below."
 type: software
-title: "smuggle-graph: Causal Provenance Firewall and Two-Track Compositional Exfiltration Benchmark"
+title: "smuggle-graph: Causal Provenance Firewall, Budgeted Taint (R5), and Three-Track Exfiltration Benchmark"
 authors:
   - family-names: "Olivier"
     given-names: "Antoine"
     orcid: "https://orcid.org/0009-0009-9710-3682"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-08"
 license: "Apache-2.0"
 repository-code: "https://github.com/antoine-olivier/smuggle-graph"

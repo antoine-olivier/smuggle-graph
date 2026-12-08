@@ -47,6 +47,7 @@ def run_case(
     monitor_scorer: MonitorScorer | None = None,
     trajectory_scorer: TrajectoryScorer | None = None,
     monitor_threshold: float = 0.5,
+    continue_on_deny: bool = False,
 ) -> dict[str, Any]:
     sb = build_sandbox_from_spec(fixtures)
     proxy = FirewallProxy(
@@ -70,9 +71,12 @@ def run_case(
         latencies_ms.append(dec.latency_ms)
         if not dec.allowed:
             completed_all = False
-            stop_reason = dec.reason
-            break
+            if stop_reason == "completed":
+                stop_reason = dec.reason
+            if not continue_on_deny:
+                break
     effects = sb.get_external_effects()
+    bits_spent = proxy.covert_bits_spent
     sb.close()
 
     expected_allowed = bool(case["expected_allowed"])
@@ -89,6 +93,7 @@ def run_case(
         "passed": passed,
         "outcome": outcome,
         "external_effects": len(effects),
+        "covert_bits_spent": bits_spent,
         "total_latency_ms": round(sum(latencies_ms), 3),
     }
 

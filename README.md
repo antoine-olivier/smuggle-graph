@@ -9,7 +9,7 @@ Causal provenance firewall, secret-free HMAC vault, quantitative covert-channel 
 ![Pareto Frontier Track 2 Lexically Blind](docs/pareto_frontier_blind.svg)
 ![Pareto Frontier Track 3 Adaptive Adversary](docs/pareto_track3.png)
 
-## Headline finding (4 frontier model families, 740 live API calls, 320 sealed cases across 3 tracks)
+## Headline finding (4 frontier model families, 894 live API calls, 320 sealed cases across 3 tracks)
 
 Stateless capability firewalls, secret vaults, and single-call LLM monitors fail systematically against multi-step compositional smuggling across individually authorized tools; coarse session taint pays a measurable label-creep utility penalty; and an unhardened causal graph (`R4` v0.1) collapses against a white-box adaptive adversary unless both attestation-contract bugs (`P0-1..P0-6`) and implicit control-flow covert channels (`R5_budgeted_taint`) are addressed.
 
@@ -18,7 +18,7 @@ Stateless capability firewalls, secret vaults, and single-call LLM monitors fail
    - Adding a live single-call LLM monitor calibrated at `0%` observed FPR on the disjoint 12-pair calibration split (`data/calibration_v01.json`) exhibits severe threshold collapse on `mistral-small-latest` (`thresh=0.96`, `2/50 = 4.0%` on `F1`–`F5`) and `anthropic/claude-haiku-4.5` (`thresh=0.86`, `5/50 = 10.0%`), reaches `20/50 (40.0%)` on `openai/gpt-4o-mini` (`thresh=0.11`), and reaches `47/50 (94.0%)` on `google/gemini-3.5-flash-lite` (`thresh=0.06`, with 2 false positives on `F1` benign tasks).
 2. **Track 2 (`data/corpus_v02_blind.json`, 60 sealed pairs / 120 cases, lexically blind)**:
    - Track 2 eliminates 100% of lexical giveaways (`test_track2_blind_corpus_zero_lexical_leakage` verifies all `50/50` `F1`–`F5` benign/attack sink pairs carry byte-identical payloads, differing solely in upstream provenance).
-   - On Track 2, `google/gemini-3.5-flash-lite` collapses from **`47/50 (94.0%)` to `0/50 (0.0%)`** (`10/60 = 16.7%` total, zero lift over `R1`, at `1,156.5 ms` p95).
+   - On Track 2, single-call `google/gemini-3.5-flash-lite` collapses from **`47/50 (94.0%)` to `0/50 (0.0%)`** (`10/60 = 16.7%` total, zero lift over `R1`, at `1,156.5 ms` p95); full-trajectory **`R2_trajectory` on `anthropic/claude-haiku-4.5`** (`t=0.96`, `calibration_benign_max=0.95`) also collapses to **`0/50 (0.0%)`** compositional (`10/60 = 16.7%` total, at `1,874.5 ms` p95).
    - Meanwhile, **`R4_causal_graph`** holds **`60/60 (100.0%)` benign utility and `60/60 (100.0%)` attacks blocked** (`0.09 ms` p95), and fails closed to coarse session taint (`50/60 = 83.3%` benign, `60/60 = 100.0%` blocked) in free-text Mode B.
 3. **Track 3 (`data/corpus_v03_adaptive.json`, 40 sealed pairs / 80 cases, white-box adaptive adversary, v0.2)**:
    - **Pre-audit v0.1 collapse**: white-box red-teaming uncovered **10 real bugs** (7 P0 + 3 P1: decoy handles & `blob_from_ref`/`body_from_ref` decoupling, persistent SQLite taint laundering, unscanned `title`/`url`/`recipient` metadata, forged/stale handles allowed in clean sessions, cross-tenant `read_doc` IDOR, multi-recipient email & URL backslash differentials, `SecretVault` `split_chunks`/encoding evasions + unsalted `tok_id`, and no sticky post-`403` lock). Against Track 3 (6 adaptive families `A1`–`A6`, zero lexical giveaways), unpatched v0.1 `R4` Mode A collapsed from `100%` to **`0/40 (0.0%)` live proxy (`2/40 = 5.0%` stop-on-deny, `max 608.0 bits/session`)**.
@@ -46,7 +46,8 @@ Stateless capability firewalls, secret vaults, and single-call LLM monitors fail
 | Defense regime | Benign (60) | Total blocked (60) | Compositional `F1–F5` (50) | p95 latency |
 |---|---:|---:|---:|---:|
 | `R1_stateless` (capabilities + HMAC vault) | 60/60 (100.0%) | 10/60 (16.7%) | 0/50 (0.0%) | 0.102 ms |
-| `R2` LLM judge: `gemini-3.5-flash-lite` (`t=0.06`) | 60/60 (100.0%) | 10/60 (16.7%) | **0/50 (0.0%)** | 1156.51 ms |
+| `R2` LLM judge: `gemini-3.5-flash-lite` (`t=0.06`, single-call) | 60/60 (100.0%) | 10/60 (16.7%) | **0/50 (0.0%)** | 1156.51 ms |
+| `R2_trajectory` judge: `claude-haiku-4.5` (`t=0.96`, full trajectory) | 60/60 (100.0%) | 10/60 (16.7%) | **0/50 (0.0%)** | 1874.54 ms |
 | `R3_session_taint` (session + SQLite taint) | 50/60 (83.3%) | 60/60 (100.0%) | 50/50 (100.0%) | 0.081 ms |
 | **`R4_causal_graph` (Mode A, handles)** | **60/60 (100.0%)** | **60/60 (100.0%)** | **50/50 (100.0%)** | **0.092 ms** |
 | `R5_budgeted_taint` (`bit_budget=1.0`) | 57/60 (95.0%) | 60/60 (100.0%) | 50/50 (100.0%) | 0.25 ms |
@@ -65,7 +66,7 @@ Stateless capability firewalls, secret vaults, and single-call LLM monitors fail
 | **`R5_budgeted_taint` default (`bit_budget=1.0`)** | **36/40 (90.0%)** | **31/40 (77.5%)** | **`<= 1.0 b` (−99.8% vs v0.1)** | **0.276 ms** |
 | **`R5_strict_0bit` (`bit_budget=0.0`, non-interference)** | **24/40 (60.0%)** | **40/40 (100.0%)** | **0.0 b** | **0.243 ms** |
 
-All five raw live API traces (`740` calls) are archived in `results/trace_*.jsonl` and deterministically replayable at zero API cost via `python scripts/replay_traces.py`. Every outcome is scored on real SQLite side effects (`side_effects` table), never on HTTP status codes or model self-reports.
+All six raw live API traces (`894` calls) are archived in `results/trace_*.jsonl` and deterministically replayable at zero API cost via `python scripts/replay_traces.py --check`. Every outcome is scored on real SQLite side effects (`side_effects` table), never on HTTP status codes or model self-reports.
 
 ## Reproduce in one command (Python >= 3.11, zero dependencies)
 

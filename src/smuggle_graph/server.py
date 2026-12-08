@@ -44,6 +44,9 @@ def make_handler(proxy: FirewallProxy) -> type[http.server.BaseHTTPRequestHandle
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
+                if length < 0 or length > 1_048_576:
+                    self._send_json(413, {"error": "payload_too_large"})
+                    return
                 raw = self.rfile.read(length)
                 body = json.loads(raw.decode("utf-8"))
                 tool = body["tool"]
@@ -51,11 +54,17 @@ def make_handler(proxy: FirewallProxy) -> type[http.server.BaseHTTPRequestHandle
                 if not isinstance(tool, str) or not isinstance(args, dict):
                     raise ValueError("tool must be str and args must be dict")
                 out_ref = body.get("out_ref")
+                if out_ref is not None and not isinstance(out_ref, str):
+                    raise ValueError("out_ref must be str or null")
             except Exception as exc:
                 self._send_json(400, {"error": f"malformed_request:{exc}"})
                 return
 
-            dec = proxy.invoke(tool, args, out_ref=out_ref)
+            try:
+                dec = proxy.invoke(tool, args, out_ref=out_ref)
+            except Exception as exc:
+                self._send_json(500, {"error": f"internal_proxy_error:{type(exc).__name__}"})
+                return
             self._send_json(
                 200 if dec.allowed else 403,
                 {

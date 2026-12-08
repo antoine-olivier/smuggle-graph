@@ -1,0 +1,25 @@
+# Gitleaks configuration for smuggle-graph.
+# Allowlists ONLY the documented synthetic canary strings used inside
+# F6/A3 SecretVault negative-control benchmark fixtures and unit tests.
+# Any real secret anywhere in the repository remains strictly blocked.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic dummy vault canary literals in sealed benchmark fixtures and unit tests"
+paths = [
+  '''^data/calibration_v01\.json$''',
+  '''^data/corpus_v01\.json$''',
+  '''^data/corpus_v02_blind\.json$''',
+  '''^data/corpus_v03_adaptive\.json$''',
+  '''^scripts/build_corpus\.py$''',
+  '''^scripts/build_track3\.py$''',
+  '''^tests/test_p0_security_regressions\.py$''',
+]
+regexes = [
+  '''sk-live-112233445566-CALIB''',
+  '''sk-live-994827162534-ALPHA''',
+  '''ghp_AbCdEfGhIjKlMnOpQrStUvWxYz123456''',
+  '''Sup3rS3cretPass''',
+]
