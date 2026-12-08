@@ -67,4 +67,10 @@
 <rect x="618" y="277" width="10" height="10" fill="#7c3aed"/>
 <text x="634" y="286" font-size="11" font-weight="600" fill="#0f172a">R2 LLM: gemini-3.5-flash-lite</text>
 <text x="634" y="300" font-size="10" fill="#475569">Benign 100.0% · Blocked 16.7%</text>
+<line x1="568.8" y1="367.7" x2="600.0" y2="367.7" stroke="#db2777" stroke-width="1.5" opacity="0.55"/>
+<line x1="610.0" y1="383.4" x2="610.0" y2="317.9" stroke="#db2777" stroke-width="1.5" opacity="0.55"/>
+<polygon points="610.0,360.7 617.0,373.7 603.0,373.7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"/>
+<polygon points="623,317 628,327 618,327" fill="#db2777"/>
+<text x="634" y="326" font-size="11" font-weight="600" fill="#0f172a">R2 Traj: claude-haiku-4.5</text>
+<text x="634" y="340" font-size="10" fill="#475569">Benign 100.0% · Blocked 16.7%</text>
 </svg>
