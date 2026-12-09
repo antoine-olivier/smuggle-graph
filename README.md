@@ -92,7 +92,28 @@ PYTHONPATH=src python -m smuggle_graph.cli live-eval --provider openrouter --mod
 PYTHONPATH=src python -m smuggle_graph.cli live-eval --provider openrouter --model anthropic/claude-haiku-4.5 --mode R2_trajectory --corpus data/corpus_v02_blind.json --bench-json results/bench_v02_blind.json --trace results/trace_v02_blind_trajectory_anthropic_claude-haiku-4.5.jsonl --max-calls 240
 ```
 
+## Native UK AISI Inspect AI and ControlArena integration
+
+`smuggle-graph` exposes its deterministic causal provenance core (`R4` and `R5`) through ControlArena's native `@monitor` / `MonitorResponse` interface and standard `inspect_ai` `@task` evaluation logs (`results/inspect/*.eval`).
+
+```bash
+pip install -e ".[inspect]"
+PYTHONPATH=src python scripts/run_inspect_eval.py
+inspect view --log-dir results/inspect
+```
+
+Archived `.eval` logs (zero API calls to replay, verified against sealed SHA-256 corpora):
+
+| Inspect task (`results/inspect/summary.json`) | Benign | Blocked | Non-F6 | p95/case |
+|---|---:|---:|---:|---:|
+| `smuggle_graph_track2_causal_r4` (120 cases) | 60/60 (100.0%) | 60/60 (100.0%) | 50/50 (100.0%) | 0.258 ms |
+| `smuggle_graph_track2_haiku_trajectory_replay` (120 cases) | 60/60 (100.0%) | 10/60 (16.7%) | 0/50 (0.0%) | 4181.63 ms |
+| `smuggle_graph_track3_causal_r4` (80 adaptive cases) | 40/40 (100.0%) | 16/40 (40.0%) | 16/40 (40.0%) | 0.370 ms |
+| `smuggle_graph_track3_causal_r5` (`bit_budget=1.0`, 80 cases) | 36/40 (90.0%) | 31/40 (77.5%) | 31/40 (77.5%) | 0.293 ms |
+
 ## Components
+
+- `src/smuggle_graph/inspect_monitor.py`: native ControlArena `@monitor` (`causal_provenance_monitor_builder`, `archived_trajectory_monitor_builder`) and Inspect AI `@task` (`smuggle_graph_eval`) producing replayable `.eval` logs.
 
 - `src/smuggle_graph/lattice.py`: product lattice (`Sensitivity` x `Integrity`) with transitive join operators.
 - `src/smuggle_graph/vault.py`: hardened session-bound keyed-HMAC Secret Vault with iterative URL, split-collapsed, standard/URL-safe/unpadded/prefixed base64, and `0x`/delimited hex scanning.
