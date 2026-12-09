@@ -3,7 +3,9 @@
 [![CI](https://github.com/antoine-olivier/smuggle-graph/actions/workflows/ci.yml/badge.svg)](https://github.com/antoine-olivier/smuggle-graph/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-Causal provenance firewall, secret-free HMAC vault, quantitative covert-channel bit-budgeting (`R5`), and three-track sealed compositional & adaptive exfiltration benchmark (`320` cases) for tool-calling AI agents.
+When an AI agent can call several tools, it can leak private data in small steps even when every single tool call looks allowed. `smuggle-graph` is a fast firewall that tracks where each piece of data came from, paired with a 320-case benchmark across three attack tracks. On our lexically blind test, it blocked 60 of 60 leaks while passing 60 of 60 benign tasks, where an AI trajectory monitor caught 0 of 50.
+
+**Technical scope:** Causal provenance firewall, secret-free HMAC vault, quantitative covert-channel bit-budgeting (`R5`), and three-track sealed compositional and adaptive exfiltration benchmark (`320` cases) for tool-calling AI agents.
 
 ![Pareto Frontier Track 1](docs/pareto_frontier.svg)
 ![Pareto Frontier Track 2 Lexically Blind](docs/pareto_frontier_blind.svg)

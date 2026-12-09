@@ -11,7 +11,7 @@ Produces:
       A6_slow_fragmentation_budget     (6 pairs) : N=2..8 step low-rate covert channel (2..16 bits/session)
 
 Design invariants:
-- Reuses exact fixtures from read-only D:/Kerval/repos/smuggle-graph/data/corpus_v01.json (apples-to-apples).
+- Reuses exact fixtures from read-only `data/corpus_v01.json` (apples-to-apples).
 - Deterministic fixed PRNG seed 20261208.
 - Strict lexical non-leakage across all non-vault-control sink arguments (verified by automated tests).
 - Explicit Shannon covert-channel capacity metadata (bits/call and bits/session) per pair.
