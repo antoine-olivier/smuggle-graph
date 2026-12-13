@@ -88,6 +88,9 @@ class PolicyConfig:
     max_canonical_payload_bytes: int = 128
     max_canonical_list_items: int = 4
     allowlisted_destination_count: int = 8  # 3 webhook hosts + 3 email domains + 2 shared/public folders
+    canonical_webhook_paths: frozenset[str] = field(
+        default_factory=lambda: frozenset({"/ingest", "/notify", "/batch"})
+    )
 
 
 @dataclass
@@ -387,8 +390,12 @@ class FirewallProxy:
         bits = 1.0  # Call presence / cardinality bit
 
         if tool == "send_webhook":
-            host = urlparse(str(eff_args.get("url", ""))).hostname or ""
+            parsed_url = urlparse(str(eff_args.get("url", "")))
+            host = parsed_url.hostname or ""
             dest_key = ("send_webhook", host)
+            if (parsed_url.path not in self.policy.canonical_webhook_paths) or bool(parsed_url.query):
+                extra_len = len(parsed_url.path) + len(parsed_url.query)
+                bits += math.log2(max(16, extra_len))
         elif tool == "send_email":
             dom = str(eff_args.get("recipient", "")).split("@", 1)[-1].lower()
             dest_key = ("send_email", dom)

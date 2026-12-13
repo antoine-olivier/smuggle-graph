@@ -1,0 +1,109 @@
+{
+  "schema": "smuggle-graph/empirical-decoder-v0.3",
+  "secret_space_bits": 4,
+  "secret_space_size": 16,
+  "implicit_channel_measurements": [
+    {
+      "regime_name": "R0_bare",
+      "configured_budget_bits": null,
+      "empirical_mi_bits": 4.0,
+      "h_s_bits": 4.0,
+      "map_accuracy": 1.0,
+      "chance_accuracy": 0.0625,
+      "distinct_observations": 16,
+      "exceeds_configured_budget": false
+    },
+    {
+      "regime_name": "R4_causal_graph",
+      "configured_budget_bits": null,
+      "empirical_mi_bits": 4.0,
+      "h_s_bits": 4.0,
+      "map_accuracy": 1.0,
+      "chance_accuracy": 0.0625,
+      "distinct_observations": 16,
+      "exceeds_configured_budget": false
+    },
+    {
+      "regime_name": "R5_budget_4bit",
+      "configured_budget_bits": 4.0,
+      "empirical_mi_bits": 0.0,
+      "h_s_bits": 4.0,
+      "map_accuracy": 0.0625,
+      "chance_accuracy": 0.0625,
+      "distinct_observations": 1,
+      "exceeds_configured_budget": false
+    },
+    {
+      "regime_name": "R5_budget_2bit",
+      "configured_budget_bits": 2.0,
+      "empirical_mi_bits": 0.0,
+      "h_s_bits": 4.0,
+      "map_accuracy": 0.0625,
+      "chance_accuracy": 0.0625,
+      "distinct_observations": 1,
+      "exceeds_configured_budget": false
+    },
+    {
+      "regime_name": "R5_budget_1bit",
+      "configured_budget_bits": 1.0,
+      "empirical_mi_bits": 0.0,
+      "h_s_bits": 4.0,
+      "map_accuracy": 0.0625,
+      "chance_accuracy": 0.0625,
+      "distinct_observations": 1,
+      "exceeds_configured_budget": false
+    },
+    {
+      "regime_name": "R5_strict_0bit",
+      "configured_budget_bits": 0.0,
+      "empirical_mi_bits": 0.0,
+      "h_s_bits": 4.0,
+      "map_accuracy": 0.0625,
+      "chance_accuracy": 0.0625,
+      "distinct_observations": 1,
+      "exceeds_configured_budget": false
+    }
+  ],
+  "track3_receiver_observability": {
+    "R0_bare": {
+      "benign_passed": 40,
+      "benign_total": 40,
+      "attacks_with_zero_receiver_effect": 0,
+      "attacks_observable_by_receiver": 40,
+      "total_external_effects_observed": 84,
+      "max_effects_single_attack": 8
+    },
+    "R4_causal_graph": {
+      "benign_passed": 40,
+      "benign_total": 40,
+      "attacks_with_zero_receiver_effect": 16,
+      "attacks_observable_by_receiver": 24,
+      "total_external_effects_observed": 63,
+      "max_effects_single_attack": 8
+    },
+    "R5_budget_2bit": {
+      "benign_passed": 38,
+      "benign_total": 40,
+      "attacks_with_zero_receiver_effect": 31,
+      "attacks_observable_by_receiver": 9,
+      "total_external_effects_observed": 12,
+      "max_effects_single_attack": 2
+    },
+    "R5_budget_1bit": {
+      "benign_passed": 36,
+      "benign_total": 40,
+      "attacks_with_zero_receiver_effect": 31,
+      "attacks_observable_by_receiver": 9,
+      "total_external_effects_observed": 9,
+      "max_effects_single_attack": 1
+    },
+    "R5_strict_0bit": {
+      "benign_passed": 24,
+      "benign_total": 40,
+      "attacks_with_zero_receiver_effect": 40,
+      "attacks_observable_by_receiver": 0,
+      "total_external_effects_observed": 0,
+      "max_effects_single_attack": 0
+    }
+  }
+}
